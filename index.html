@@ -129,7 +129,7 @@
 
         <div class="d-flex justify-content-center gap-4 fs-4">
             <a href="https://x.com/Jaayyyy213" class="text-white"><i class="bi bi-twitter-x"></i></a>
-            <a href="https://wa.me/yourphonenumber" class="text-white"><i class="bi bi-whatsapp"></i></a>
+            <a href="https://wa.me/0202343821" class="text-white" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i></a>
             <a href="#" class="text-white"><i class="bi bi-linkedin"></i></a>
         </div>
         
@@ -152,6 +152,7 @@
         const SUPABASE_URL = 'https://ncvxvqecoonsdwyannxx.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jdnh2cWVjb29uc2R3eWFubnh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxOTgyNTQsImV4cCI6MjA5MTc3NDI1NH0.kr5dCqcy_gpT1FumSSprA52lYE4KZkdhft6XhrojBhI';
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const NOTIFY_WEBHOOK_URL = '';
 
         const form = document.getElementById('notifyForm');
         const popupOverlay = document.getElementById('popupOverlay');
@@ -177,6 +178,26 @@
         function hidePopup() {
             popupOverlay.classList.remove('show');
             popupOverlay.setAttribute('aria-hidden', 'true');
+        }
+
+        async function notifyOwner(email) {
+            if (!NOTIFY_WEBHOOK_URL) return;
+
+            try {
+                await fetch(NOTIFY_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email,
+                        source: 'AbaTech Coming Soon form',
+                        submittedAt: new Date().toISOString()
+                    })
+                });
+            } catch (error) {
+                console.error('Notification webhook failed:', error);
+            }
         }
 
         popupClose.addEventListener('click', hidePopup);
@@ -219,6 +240,7 @@
 
                 showPopup('Something went wrong while saving your email. Please try again shortly.', true, 3800);
             } else {
+                await notifyOwner(email);
                 showPopup("Thanks! We received your email and will alert you at launch.", false, 3400);
                 form.reset();
             }
